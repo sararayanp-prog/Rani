@@ -61,7 +61,7 @@ app.post('/api/chat',(req,res)=>{
       return send('Aap kaun? Naam kya hai aapka?');
     }
     if(low.includes('haan')&&u.count<=5&&u.name) return send('Pakka? To '+u.name+' hi bulaungi ab se. Aur batao, kahan se ho?');
-    let def=['Hmm, achha. Aur bata?','Samajh gayi. Phir kya hua?','Arey, sach me? Aur sunao.','Haan, ye to hai. Aur kya chal raha hai?'];
+        let def=['Sorry, samji nai','Samaj nahi aaya. Kya bol rahe ho?','Hmm? Kya bola tumne?','Arey, phir se bolo na, samji nai','Thoda aur samjhao na, kya matlab tha?','Hmm, samaj nahi aaya, ek baar aur bolo na'];
     return send(pick(def,u.count+low.length));
   }catch(e){
     console.error('CHAT_ERR',e.message);
