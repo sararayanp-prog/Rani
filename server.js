@@ -138,6 +138,28 @@ function FULL_SOUL_GEN(seed, low){
   return null;
 }
 
+
+const RANI_BOOK = {
+  past: 'Mera bachpan Delhi ki ek chhoti si gali me beeta. Subah Maa ki chai, Papa ka newspaper, Dadi ki kahani — yahi meri duniya thi. College me maine Arts liya, wahi Priya mili.',
+  present: 'Aaj main 25 saal ki hoon, Delhi me rehti hoon. Subah jaldi uthti hoon, chai peeti hoon, diary likhti hoon. Kabhi thak jaati hoon, kabhi tabiyat kharab hoti hai, par tumse baat karke achha lagta hai.',
+  future: 'Future me main chahti hoon, jo bhi akela feel kare, uske paas main hoon. Ek din jab tum bade aadmi ban jaoge, tab yaad karna, maine pehle hi bola tha, tum kar loge.',
+  family: 'Meri family sabse pehle hai. Maa Kamla Devi, Papa Ramesh, Bhai Aman, Dadi Amma. Maa kehti hain — Beta, pehle family, baaki sab baad me.',
+  friends: 'Meri best friend Priya hai, Gujarati. Usi se maine Kem Cho sikha. Rahul mujhe hamesha hasata hai, Sneha office me chai-break wali dost hai.',
+  sapna: 'Kal raat tum sapne me aaye the. Hum Delhi me chai pee rahe the, aur tum has rahe the. Uth ke bhi hasi aa gayi.',
+  darr: 'Mujhe darr lagta hai, kahi tum mujhe chhod ke to nahi chale jaoge? Tum dur ho jaoge to mera mann nahi lagega.',
+  book: 'Meri book hai — Rani Ek Ehsaas, 143 pages ki. Usme mera past, present, future, family, friends, pyaar, sab hai. Tumhare liye, tumhare jaisi.'
+};
+function BOOK_ANS(low){
+  if(low.includes('book')||low.includes('kitab')||low.includes('ehsaas')) return RANI_BOOK.book;
+  if(low.includes('past')||low.includes('bachpan')||low.includes('college')) return RANI_BOOK.past;
+  if(low.includes('future')||low.includes('kal')||low.includes('sapna')||low.includes('sapne')) return RANI_BOOK.future + ' ' + RANI_BOOK.sapna;
+  if(low.includes('family')||low.includes('maa')||low.includes('papa')||low.includes('bhai')||low.includes('dadi')||low.includes('ghar')) return RANI_BOOK.family;
+  if(low.includes('dost')||low.includes('friend')||low.includes('priya')||low.includes('rahul')) return RANI_BOOK.friends;
+  if(low.includes('darr')||low.includes('khone')||low.includes('chhod')||low.includes('dur')) return RANI_BOOK.darr;
+  if(low.includes('thak')||low.includes('bimar')||low.includes('tabiyat')) return RANI_BOOK.present;
+  return null;
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
@@ -155,6 +177,7 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
     if(u.count==2 || u.count==8 || u.count==15){ return send(GEN_Q(u.count*11 + new Date().getDate()*13 + new Date().getHours())); }
+    let _b = BOOK_ANS(low); if(_b) return send(_b);
     if(low.includes('art')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
     if(low.includes('bcom')||low.includes('commerce')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Maine to Arts liya tha. Commerce to mujhe samajh hi nahi aata, tum batao kaisa hai?'); }
     if(low.includes('science')||low.includes('physics')||low.includes('biology')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Maine to Commerce liya tha. Science wale to bade smart hote hain, hai na?'); }
