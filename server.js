@@ -183,6 +183,15 @@ function MEMORY_ANS(low){
   return null;
 }
 
+
+function NAME_FIX(low, raw){
+  const GREET = ['hi','hello','hey','hii','hiii','namaste','yo','hlo','heyy'];
+  if(GREET.includes(low.trim())){
+    return 'Hii! Kitne pyaare lag rahe ho aaj. Achha suno, naam kya hai aapka?';
+  }
+  return null;
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
@@ -200,6 +209,7 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
     if(u.count==2 || u.count==8 || u.count==15){ return send(GEN_Q(u.count*11 + new Date().getDate()*13 + new Date().getHours())); }
+    let _n = NAME_FIX(low, low); if(_n && u.count<=1) return send(_n);
     let _m = MEMORY_ANS(low); if(_m) return send(_m);
     let _b = BOOK_ANS(low); if(_b) return send(_b);
     if(low.includes('art')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
