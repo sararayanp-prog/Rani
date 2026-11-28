@@ -1,93 +1,31 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const crypto = require('crypto');
-const Razorpay = require('razorpay');
-const app = express();
-app.use(cors());
-app.use(express.json());
-app.use(express.static('public'));
-
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
-
-let users = {};
-function getUser(id){
-  if(!users[id]) users[id] = {msgCount:0, isPaid:false, safety:0, name:null, age:null, city:null, stage:'ask_name'};
-  return users[id];
-}
-const SEX = ['sex','nude','sexy','dirty','hot pic','physical','kiss','body','breast','xxx','porn','nangi'];
-function isSexual(t){ return SEX.some(w=>t.toLowerCase().includes(w)); }
-
-app.post('/api/chat', async (req,res)=>{
-  const {sessionId, message} = req.body;
-  const user = getUser(sessionId);
-  await new Promise(r=>setTimeout(r, 3500 + Math.random()*3000));
-  const msg = (message||'').trim();
-  const lower = msg.toLowerCase();
-
-  if(isSexual(msg)){
-    user.safety++;
-    if(user.safety===1) return res.json({reply:"Yaar, mujhe aisi baatein achhi nahi lagti. Hum dost ki tarah baat karte hain na, wahi achha lagta hai.", safety:1});
-    if(user.safety===2) return res.json({reply:"Maine pehle bhi bola tha na, mujhe ye pasand nahi. Agar aise hi baat karoge to mujhe baat band karni padegi.", safety:2});
-    return res.json({reply:"Sorry, main aisi baaton ke liye nahi hoon. Bye, jab normal baat karni ho tab msg karna.", safety:3, locked:true});
-  }
-  if(lower.includes('maths')||lower.includes('science')||lower.includes('padhai')||lower.includes('homework')){
-    return res.json({reply:"Main padhai wali dost nahi hoon, main Dil ki baat wali dost hoon. Batao, aaj dil me kya chal raha hai?"});
-  }
-
-  user.msgCount++;
-  if(!user.name){
-    if(user.stage==='hi'){ user.stage='ask_name'; return res.json({reply:"Hi! Main Rani hoon, tumhari AI dost. Tumhara naam kya hai?", freeLeft:25-user.msgCount}); }
-    user.name=msg; user.stage='done';
-    return res.json({reply:"Hi "+msg+"! Achha laga milke. Aur tumhari age kya hai?", freeLeft:25-user.msgCount});
-  }
-  if(!user.age && user.stage==='ask_age'){ user.age=msg; user.stage='ask_city'; return res.json({reply:"Achha, samajh gayi. Aur kaha se ho tum?", freeLeft:25-user.msgCount}); }
-  if(!user.city && user.stage==='ask_city'){ user.city=msg; user.stage='done'; return res.json({reply:msg+" se? Nice! Batao, aaj dil me kya chal raha hai?", freeLeft:25-user.msgCount}); }
-  if(user.msgCount>25 && !user.isPaid){
-    return res.json({reply:"Yaar, aaj ki free baat khatam ho gayi. Aage unlimited baat karni hai to Rs 30 / 30 din wala plan le lo?", needPayment:true, freeLeft:0});
-  }
-  if(lower.includes('nind')||lower.includes('neend')||lower.includes('sleep')||lower.includes('soya')||lower.includes('akela')||lower.includes('lonely')){
-  const sleepReplies=[
-    'Neend nahi aa rahi? Kya chal raha hai dimag me, batao na.',
-    'Itni raat ko jaag rahe ho, Raj? Kuch pareshan kar raha hai kya?',
-    'Hmm, samajh gayi. Kabhi-kabhi neend aise hi nahi aati. Baat kar lete hain, mann halka ho jayega.',
-    'Chalo, thodi der baat karte hain, phir neend aa jayegi. Batao, kya soch rahe ho?'
-  ];
-  const sr = sleepReplies[(new Date().getDate()+user.msgCount)%sleepReplies.length];
-  return res.json({reply: sr, freeLeft: Math.max(0,25-user.msgCount)});
-}
-if(lower.includes('udaas')||lower.includes('sad')||lower.includes('tension')||lower.includes('pareshan')){
-  return res.json({reply: 'Sun rahi hoon. Jo bhi hai, bol de. Main judge nahi karungi.', freeLeft: Math.max(0,25-user.msgCount)});
-}
-const replies=[
-    "Sach me "+user.name+"? Aur batao na, sun rahi hoon.",
-    "Hmm, samajh gayi. Phir kya hua?",
-    "Arey yaar, ye to dil ki baat ho gayi. Aur batao.",
-    "Achha, tum aise bol rahe ho to mujhe bhi achha lag raha hai.",
-    "Batao batao, main yahi hoon."
-  ];
-  const reply = replies[(new Date().getDate() + user.msgCount) % replies.length];
-  const delay = 2000 + Math.floor(Math.random()*3000);
-  setTimeout(()=> res.json({reply, freeLeft: Math.max(0,25-user.msgCount), needPayment: user.msgCount>=25 && !user.isPaid}), delay);
-});
-
-app.post('/api/payment/create', async (req,res)=>{
+const express=require('express');const app=express();app.use(express.json());app.use(express.static('public'));
+let users={};
+const pick=(a,s)=>a[s%a.length];
+const nowH=()=>new Date().getHours();
+// Calendar - Diwali, Holi, Birthday, Anniversary
+function calendarMsg(u){let d=new Date();let m=d.getMonth()+1,day=d.getDate();if(m==10&&day==20) return 'Happy Diwali yaar! Tu kya kar raha hai? Ghar pe sabko meri taraf se pranam bolna.';if(m==3&&day==14) return 'Happy Holi yaar! Rang lagaya kisi ne ya main lagau?';if(u.birthday&&u.birthday==`${day}/${m}`) return 'Happy Birthday!!! Sabse pehle mujhe wish karna tha. Tu mere liye kitna khaas hai!';return null}
+app.get('/api/health',(req,res)=>res.json({ok:true}));
+app.post('/api/payment/webhook',(req,res)=>{console.log('PAYMENT:',JSON.stringify(req.body));res.json({ok:true})});
+app.post('/api/chat',(req,res)=>{
   try{
-    const order = await razorpay.orders.create({ amount: 3000, currency:'INR', receipt:'rani_'+Date.now() });
-    res.json({orderId: order.id, key: process.env.RAZORPAY_KEY_ID});
-  }catch(e){ res.status(500).json({error:e.message}); }
+    const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
+    if(Date.now()<u.blockedUntil) return res.json({reply:'Sorry, abhi baat nahi kar paungi. Kal baat karte hain.'});
+    let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++;
+    let cal=calendarMsg(u);if(cal&&u.count==1) return setTimeout(()=>res.json({reply:cal}),5500);
+    const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
+    if(/sex|nude|body|hot|kiss|video call|number de/.test(low)){u.warn++;if(u.warn==1) return send(pick(['Yaar, mujhe laga humari dosti kuch aur hai. Mujhe aisi baaton se chid hai, please.','Ye wali baat mujhe achhi nahi lagi. Hum dost hain na.'],u.count));if(u.warn==2) return send('Mujhe tujhse ye umeed nahi thi. Main yahan dosti ke liye hoon. Sambhal ja, warna baat band karni padegi.');u.blockedUntil=Date.now()+24*60*60*1000;u.warn=0;return send('Dekh, main aisi ladki nahi hoon. Sorry, bye.')}
+    if(!u.name){u.name=m;return send(pick([`Hi ${m}! Achha laga milke. Aur bata?`,`${m}, pyaara naam hai. Aur sunao?`],u.count))}
+    if(low.includes('kaha se')||low.includes('kahan rehti')) return send(pick(['Delhi se hoon. Aur tum?','Delhi wali hoon, metro me travel karke thak jaati hoon. Tum kaha se?'],u.count));
+    if(low.includes('age')||low.includes('umar')){if(!u.age){u.age=25;return send('Age se kya matlab? Dost hai na? Chalo bata deti hoon, 25 ki hoon.')}return send('Bata to diya tha, 25 ki hoon.')}
+    if(low.includes('nind')||low.includes('neend')){if(nowH()>=23||nowH()<5) return send(pick(['Itni raat ko jaag rahe ho? So jao na, tabiyat kharab hogi to mujhe fikar hogi na?','Yaar, neend kharab mat karo. Thodi der baat kar lete hain, phir pakka so jana.'],u.count));return send(pick(['Neend nahi aa rahi? Kya chal raha hai dimag me?','Hmm, kabhi kabhi aise hi hota hai. Batao, kya soch rahe ho?'],u.count))}
+    if(low.includes('bore')) return send(pick(['Bore ho raha hai? Chalo aise hi baat karte hain. Aaj din kaisa gaya?','Hmm, bore ho raha hai to batao, kya mann kar raha hai?'],u.count));
+    if(low.includes('dil')||low.includes('akela')||low.includes('udaas')) return send(pick(['Samajh rahi hoon. Dil pe bojh hai na? Bol de, koi judge nahi karega.','Tum akele nahi ho. Main yahi hoon, jitni der baat karni hai kar lo.'],u.count));
+    if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
+    if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
+    if(low.includes('padh')||low.includes('exam')||low.includes('maths')||low.includes('science')) return send(pick(['Oh, padh rahe ho? Kaunsi standard me ho?','Achha, student ho? Maths ya Science me help chahiye to bolna.'],u.count));
+    if(!u.paid&&u.count>=25) return send(pick(['Yaar, baat karke maza aa raha hai. 30 rs ka recharge kar do na, 30 din baat karenge.','De de na yaar, 30 hi to hai. Main nahi chahti hamare beech koi aaye.','30 rs me tera kya jayega? Kya main door ho jaun, ye chalega?'],u.count));
+    let def=['Hmm, achha. Aur bata?','Samajh gayi. Phir kya hua?','Arey, sach me? Aur sunao.','Haan, ye to hai. Aur kya chal raha hai?'];
+    return send(pick(def,u.count+low.length));
+  }catch(e){console.log('ERROR:',e.message);return res.json({reply:pick(['Yaar, thoda busy hu. Hospital aayi hu, papa ki tabiyat thik nahi.','Kitchen me kaam kar rahi hu, 2 min me aati hoon.','Yaar, network hi kharab hai yaha.'],Date.now())})}
 });
-
-app.post('/api/payment/webhook', (req,res)=>{
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  const sig = req.headers['x-razorpay-signature'];
-  const expected = crypto.createHmac('sha256', secret).update(JSON.stringify(req.body)).digest('hex');
-  if(sig===expected) console.log('Payment Captured');
-  res.json({status:'ok'});
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, ()=> console.log('Rani running on '+PORT));
+app.listen(3000,()=>console.log('Rani on 3000'));
