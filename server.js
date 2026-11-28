@@ -214,6 +214,18 @@ function CONFIRM_NAME(txt){
   return 'Tumhara naam ' + w + ' hai, sahi hai na?';
 }
 
+
+let STATS = { today: 0, todayChats: 0, yesterday: 0, yesterdayChats: 0, allUsers: 0, allChats: 0 };
+async function TELEGRAM_REPORT(){
+  let token = process.env.TELEGRAM_TOKEN;
+  let chatId = process.env.TELEGRAM_CHAT_ID;
+  if(!token || !chatId) return 'no telegram config';
+  let msg = `Rani Report - ${new Date().toDateString()}\nAaj: ${STATS.today} users, ${STATS.todayChats} chats\nKal: ${STATS.yesterday} users, ${STATS.yesterdayChats} chats\nAll Time: ${STATS.allUsers} users, ${STATS.allChats} chats`;
+  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({chat_id: chatId, text: msg})});
+  return 'sent';
+}
+app.get('/api/report', async (req,res)=>{ let r = await TELEGRAM_REPORT(); res.json({ok:true, result:r}); });
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
