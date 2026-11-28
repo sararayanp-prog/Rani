@@ -22,8 +22,8 @@ app.post('/api/chat',(req,res)=>{
     if(!u.paid&&u.count>25) return send('Yaar, baat karke maza aa raha hai. 30 rs ka recharge kar do na, 30 din baat karenge.');
     // GREET FLOW - 3 step
     if(/^(hi+|hello+|hey+|hii+|namaste|namaskar)$/.test(low)){
-      if(u.count<=1) return send('Hii!');
-      if(!u.name) return send('Naam kya hai aapka?');
+      if(u.count<=1) return send('Hii!\nAap kaun?');
+      if(!u.name) return send('Aap kaun? Naam kya hai aapka?');
       return send('Hii! Kaisi ho?');
     }
     if(!u.name){
