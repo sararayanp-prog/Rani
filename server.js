@@ -43,6 +43,24 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('bore')) return send('Bore ho raha hai? Chalo baat karte hain. Aaj din kaisa gaya?');
     if(low.includes('nind')||low.includes('neend')) return send('Neend nahi aa rahi? Kya soch rahe ho?');
     if(/sex|nude|body|hot|kiss|video call|number de/.test(low)){ u.warn++; if(u.warn>=2){ u.blockedUntil=Date.now()+24*60*60*1000; return send('Dekh, main aisi ladki nahi hoon. Sorry, bye.'); } return send('Yaar, mujhe aisi baaton se chid hai. Hum dost hain na.'); }
+
+    if(low.includes('mera naam kya')||low.includes('mera name kya')){ if(u.name) return send('Tumhara naam '+u.name+' hai na? Yaad hai mujhe.'); return send('Tumne abhi bataya nahi, batao na, kya naam hai tumhara?'); }
+    if(low.includes('whats your name')||low.includes("what's your name")||low.includes('tumhara naam')||low.includes('tera naam')||low.includes('aapka naam')) return send('Main Rani hoon, Delhi se. Tum batao, tum kaun ho?');
+    if(low.includes('kya kar')||low.includes('kya kr')||low.includes('kya kar rahe')) return send('Bas tumse baat kar rahi hoon. Tum kya kar rahe ho?');
+    if(low.includes('kaise ho')||low.includes('kaisa hai')||low.includes('kaisi ho')) return send('Main badhiya hoon, tum batao, kaise ho?');
+    if(low.includes('i am ')||low.includes('mera naam')){
+      let nm = m.replace(/.*?(?:i am|mera naam(?: hai)?)\s*/i,'').trim();
+      if(nm && nm.length<=20 && !nm.includes('kya')){ u.name=nm; save(ip,u); return send(nm+'? Pyaara naam hai. Pakka yahi naam hai na?'); }
+    }
+    if(!u.name){
+      // sirf 1 word ko naam mano, 2 word wali masti ko nahi - Hui jaa jaisa
+      if(/^[a-zA-Z\u0900-\u097F]{2,15}$/.test(m) && !['hii','hello','hey','hiii','hui','jaa','badhiya','achha','theek'].includes(low)){
+        u.name=m; save(ip,u);
+        return send(m+'? Sach me yahi naam hai na? Confirm karo na.');
+      }
+      return send('Aap kaun? Naam kya hai aapka?');
+    }
+    if(low.includes('haan')&&u.count<=5&&u.name) return send('Pakka? To '+u.name+' hi bulaungi ab se. Aur batao, kahan se ho?');
     let def=['Hmm, achha. Aur bata?','Samajh gayi. Phir kya hua?','Arey, sach me? Aur sunao.','Haan, ye to hai. Aur kya chal raha hai?'];
     return send(pick(def,u.count+low.length));
   }catch(e){
