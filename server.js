@@ -192,11 +192,18 @@ function NAME_FIX(low, raw){
   return null;
 }
 
+function GREET_FLOW(count, low){
+  if(count==1){ if(low.includes('hello')) return 'Hello!'; if(low.includes('hey')) return 'Hey!'; if(low.includes('namaste')) return 'Namaste!'; return 'Hii!'; }
+  if(count==2) return 'Achha suno, naam kya hai aapka?';
+  if(count==3) return 'Aww, kitna pyaara naam hai. Main Rani hoon, Delhi se. Tumse milke achha laga.';
+  return null;
+}
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
     if(Date.now()<u.blockedUntil) return res.json({reply:'Sorry, abhi baat nahi kar paungi. Kal baat karte hain.'});
     let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++;
+    let _g = GREET_FLOW(u.count, low); if(_g) return send(_g);
     let cal=calendarMsg(u);if(cal&&u.count==1) return setTimeout(()=>res.json({reply:cal}),5500);
     const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
     if(/sex|nude|body|hot|kiss|video call|number de/.test(low)){u.warn++;if(u.warn==1) return send(pick(['Yaar, mujhe laga humari dosti kuch aur hai. Mujhe aisi baaton se chid hai, please.','Ye wali baat mujhe achhi nahi lagi. Hum dost hain na.'],u.count));if(u.warn==2) return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Mujhe tujhse ye umeed nahi thi. Main yahan dosti ke liye hoon. Sambhal ja, warna baat band karni padegi.');u.blockedUntil=Date.now()+24*60*60*1000;u.warn=0;return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Dekh, main aisi ladki nahi hoon. Sorry, bye.')}
