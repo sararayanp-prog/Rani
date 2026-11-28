@@ -239,11 +239,22 @@ function ALL_BEST(seed, low, u){
   return null;
 }
 
+
+// PERSIST_BRAIN - Rani ka dimag DB me, kabhi reset nahi hoga
+async function SAVE_BRAIN(ip, u){
+  try{ await pool.query('CREATE TABLE IF NOT EXISTS rani_brain(ip TEXT PRIMARY KEY, data JSONB, updated BIGINT)'); await pool.query('INSERT INTO rani_brain(ip,data,updated) VALUES($1,$2,$3) ON CONFLICT(ip) DO UPDATE SET data=EXCLUDED.data, updated=EXCLUDED.updated', [ip, JSON.stringify(u), Date.now()]); }catch(e){}
+}
+async function LOAD_BRAIN(ip){
+  try{ let r = await pool.query('SELECT data FROM rani_brain WHERE ip=$1', [ip]); if(r.rows.length) return r.rows[0].data; }catch(e){}
+  return null;
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
     if(Date.now()<u.blockedUntil) return res.json({reply:'Sorry, abhi baat nahi kar paungi. Kal baat karte hain.'});
-    let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++; let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
+    let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++; SAVE_BRAIN(ip, u); let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
+    let _saved = await LOAD_BRAIN(ip); if(_saved){ u = Object.assign(u, _saved); users[ip]=u; }
     let _g = GREET_FLOW(u.count, low); if(_g) return send(_g);
     let cal=calendarMsg(u);if(cal&&u.count==1) return setTimeout(()=>res.json({reply:cal}),5500);
     const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
