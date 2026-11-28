@@ -254,7 +254,7 @@ app.post('/api/chat',(req,res)=>{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
     if(Date.now()<u.blockedUntil) return res.json({reply:'Sorry, abhi baat nahi kar paungi. Kal baat karte hain.'});
     let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++; SAVE_BRAIN(ip, u); let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
-    let _saved = await LOAD_BRAIN(ip); if(_saved){ u = Object.assign(u, _saved); users[ip]=u; }
+    LOAD_BRAIN(ip).then(_s=>{ if(_s){ Object.assign(u,_s); } });
     let _g = GREET_FLOW(u.count, low); if(_g) return send(_g);
     let cal=calendarMsg(u);if(cal&&u.count==1) return setTimeout(()=>res.json({reply:cal}),5500);
     const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
