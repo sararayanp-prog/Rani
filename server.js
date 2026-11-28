@@ -251,7 +251,7 @@ async function LOAD_BRAIN(ip){
 
 app.post('/api/chat',(req,res)=>{
   try{
-    const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
+    const ip=req.body.sid||req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
     if(Date.now()<u.blockedUntil) return send('Sorry, abhi baat nahi kar paungi. Kal baat karte hain.');
     let m=(req.body.message||'').trim(); if(m=='.' || m=='' || m.length<2){ m='Hi'; } // DOT_FIXlet low=m.toLowerCase();u.count++; SAVE_BRAIN(ip, u); let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
     LOAD_BRAIN(ip).then(_s=>{ if(_s){ Object.assign(u,_s); } });
