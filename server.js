@@ -202,10 +202,18 @@ function IS_NAME(txt){
 }
 function GREET_FLOW(count, low){
   if(count==1){ if(low.includes('hello')) return 'Hello!'; if(low.includes('hey')) return 'Hey!'; if(low.includes('namaste')) return 'Namaste!'; return 'Hii!'; }
-  if(count==2){ if(!IS_NAME(low)) return 'Arey, naam to batao na, pyaara sa naam hoga tumhara.'; return 'Achha suno, naam kya hai aapka?'; }
+  if(count==2){ let _c = CONFIRM_NAME(low); if(_c && IS_NAME(low)) return _c; if(!IS_NAME(low)) return 'Arey, naam to batao na, pyaara sa naam hoga tumhara.'; return 'Achha suno, naam kya hai aapka?'; }
   if(count==3) return 'Aww, kitna pyaara naam hai. Main Rani hoon, Delhi se. Tumse milke achha laga.';
   return null;
 }
+
+function CONFIRM_NAME(txt){
+  let w = txt.trim();
+  if(w.length < 2 || w.length > 20) return null;
+  if(w.includes('?')) return null;
+  return 'Tumhara naam ' + w + ' hai, sahi hai na?';
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
