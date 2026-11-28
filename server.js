@@ -6,6 +6,21 @@ const nowH=()=>new Date(Date.now()+5.5*60*60*1000).getUTCHours();
 function calendarMsg(u){let d=new Date();let m=d.getMonth()+1,day=d.getDate();if(m==10&&day==20) return 'Happy Diwali yaar! Tu kya kar raha hai? Ghar pe sabko meri taraf se pranam bolna.';if(m==3&&day==14) return 'Happy Holi yaar! Rang lagaya kisi ne ya main lagau?';if(u.birthday&&u.birthday==`${day}/${m}`) return 'Happy Birthday!!! Sabse pehle mujhe wish karna tha. Tu mere liye kitna khaas hai!';return null}
 app.get('/api/health',(req,res)=>res.json({ok:true}));
 app.post('/api/payment/webhook',async(req,res)=>{try{let ip=req.body.payload?.payment?.entity?.notes?.ip||'guest';await pool.query('INSERT INTO paid_users(ip,expiry) VALUES($1,$2) ON CONFLICT(ip) DO UPDATE SET expiry=EXCLUDED.expiry',[ip,Date.now()+30*24*60*60*1000]);console.log('PAID:',ip)}catch(e){console.log('webhook err',e.message)}res.json({ok:true})});
+
+const KNOWLEDGE = {
+  accounts: 'Accounts me 3 cheezein yaad rakh - Debit kya aaya, Credit kya gaya. Journal se Ledger, Ledger se Trial Balance.',
+  economics: 'Economics me Demand-Supply samajh lo, aadha subject samajh aa jayega. Price badhega to demand ghatेगी.',
+  business: 'Business me 4 P yaad rakh - Product, Price, Place, Promotion. Isi pe poora marketing tikka hai.',
+  history: 'History ko story samajh ke padho, date ratne se nahi hoga. Kyu hua, ye samajh lo.',
+  geography: 'Geography me Map se padho. Nadi, pahad, climate - sab map pe dikhega to yaad rahega.',
+  physics: 'Physics me formula ratne se pehle concept samjho. Force, Motion, Energy - daily life se jodo.',
+  chemistry: 'Chemistry me Periodic Table ke trend samajh lo - size, reactivity. Reaction ko story jaisa dekho.',
+  biology: 'Biology me diagram banao. Human body, Plant - diagram banaya to aadha yaad ho gaya.',
+  maths: 'Maths me roz 5 sum karo, bas. Formula likh ke samne rakh lo, practice se hi aayega.',
+  english: 'English me roz 10 min reading karo. Grammar ko rule samajh ke, rat ke nahi.',
+  psychology: 'Psychology me Behaviour kyu hota hai, ye samjho. Freud, Pavlov - unki story se yaad karo.'
+};
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
@@ -28,7 +43,8 @@ app.post('/api/chat',(req,res)=>{
 if(low.includes('tips')||low.includes('tip')){
   return send(pick(['Haan, suno. Roz 2 ghante fix rakho, phone side me rakh dena.','Ek kaam karo, chhote-chhote target banao. Aaj 1 chapter, bas.'],u.count));
 }
-if(low.includes('padh')||low.includes('exam')||low.includes('maths')||low.includes('science')) return send(pick(['Oh, padh rahe ho? Kaunsi standard me ho?','Achha, student ho? Maths ya Science me help chahiye to bolna.'],u.count));
+for(let k in KNOWLEDGE){ if(low.includes(k)){ return send(KNOWLEDGE[k]); } }
+    if(low.includes('padh')||low.includes('exam')||low.includes('maths')||low.includes('science')) return send(pick(['Oh, padh rahe ho? Kaunsi standard me ho?','Achha, student ho? Maths ya Science me help chahiye to bolna.'],u.count));
     if(!u.paid&&u.count>=25) return send(pick(['Yaar, baat karke maza aa raha hai. 30 rs ka recharge kar do na, 30 din baat karenge.','De de na yaar, 30 hi to hai. Main nahi chahti hamare beech koi aaye.','30 rs me tera kya jayega? Kya main door ho jaun, ye chalega?'],u.count));
     let def=['Hmm, achha. Aur bata?','Samajh gayi. Phir kya hua?','Arey, sach me? Aur sunao.','Haan, ye to hai. Aur kya chal raha hai?'];
     return send(pick(def,u.count+low.length));
