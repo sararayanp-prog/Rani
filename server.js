@@ -1,7 +1,7 @@
 const express=require('express');const app=express();app.use(express.json());app.use(express.static('public'));
 let users={};
 const pick=(a,s)=>a[s%a.length];
-const nowH=()=>new Date().getHours();
+const nowH=()=>new Date(Date.now()+5.5*60*60*1000).getUTCHours();
 // Calendar - Diwali, Holi, Birthday, Anniversary
 function calendarMsg(u){let d=new Date();let m=d.getMonth()+1,day=d.getDate();if(m==10&&day==20) return 'Happy Diwali yaar! Tu kya kar raha hai? Ghar pe sabko meri taraf se pranam bolna.';if(m==3&&day==14) return 'Happy Holi yaar! Rang lagaya kisi ne ya main lagau?';if(u.birthday&&u.birthday==`${day}/${m}`) return 'Happy Birthday!!! Sabse pehle mujhe wish karna tha. Tu mere liye kitna khaas hai!';return null}
 app.get('/api/health',(req,res)=>res.json({ok:true}));
