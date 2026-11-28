@@ -37,7 +37,9 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('dil')||low.includes('akela')||low.includes('udaas')) return send(pick(['Samajh rahi hoon. Dil pe bojh hai na? Bol de, koi judge nahi karega.','Tum akele nahi ho. Main yahi hoon, jitni der baat karni hai kar lo.'],u.count));
     if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
-    if(low.includes('bcom')||low.includes('b.com')||low.includes('commerce')||low.includes('honors')){
+    if(low.includes('art')){ return send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
+    if(low.includes('bcom')||low.includes('commerce')){ return send('Maine to Arts liya tha. Commerce to mujhe samajh hi nahi aata, tum batao kaisa hai?'); }
+    if(low.includes('science')||low.includes('physics')||low.includes('biology')){ return send('Maine to Commerce liya tha. Science wale to bade smart hote hain, hai na?'); }
   return send(pick(['Oh, Bcom Honors? Nice! Accounts ya Business me help chahiye to bolna.','Bcom Honors wali ho? Samajh gayi. Padhai ka kya scene hai, tough lag raha hai?'],u.count));
 }
 if(low.includes('tips')||low.includes('tip')){
