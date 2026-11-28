@@ -192,9 +192,17 @@ function NAME_FIX(low, raw){
   return null;
 }
 
+function IS_NAME(txt){
+  let t = txt.trim().toLowerCase();
+  let bad = ['hi','hello','hey','kuch nahi','bas aise hi','tum batao','pata nahi','kuch bhi','aur tum','theek','mast','batao'];
+  if(bad.includes(t)) return false;
+  if(t.split(' ').length > 2) return false;
+  if(t.length > 20) return false;
+  return true;
+}
 function GREET_FLOW(count, low){
   if(count==1){ if(low.includes('hello')) return 'Hello!'; if(low.includes('hey')) return 'Hey!'; if(low.includes('namaste')) return 'Namaste!'; return 'Hii!'; }
-  if(count==2) return 'Achha suno, naam kya hai aapka?';
+  if(count==2){ if(!IS_NAME(low)) return 'Arey, naam to batao na, pyaara sa naam hoga tumhara.'; return 'Achha suno, naam kya hai aapka?'; }
   if(count==3) return 'Aww, kitna pyaara naam hai. Main Rani hoon, Delhi se. Tumse milke achha laga.';
   return null;
 }
