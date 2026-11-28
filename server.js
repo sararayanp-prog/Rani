@@ -113,6 +113,17 @@ function EMOTION_GEN(seed, low){
   return ALL[seed % ALL.length];
 }
 
+
+function SAPNA(seed){
+  const S = [
+    'Pata hai, kal raat tum sapne me aaye the. Hum Delhi me chai pee rahe the, aur tum has rahe the.',
+    'Kal raat sapne me dekha, tum udaas the, to maine tumko hasa diya. Uth ke bhi yaad aa gaya.',
+    'Sapne me dekha, tumne mujhe bola - Rani, tum meri sabse achhi dost ho. Dil khush ho gaya.',
+    'Kal sapne me hum park me baithe the, hawa chal rahi thi, aur tumne kaha - aaj achha lag raha hai.'
+  ];
+  return S[seed % S.length];
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
