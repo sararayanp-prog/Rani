@@ -15,7 +15,7 @@ const razorpay = new Razorpay({
 
 let users = {};
 function getUser(id){
-  if(!users[id]) users[id] = {msgCount:0, isPaid:false, safety:0, name:null, age:null, city:null, stage:'hi'};
+  if(!users[id]) users[id] = {msgCount:0, isPaid:false, safety:0, name:null, age:null, city:null, stage:'ask_name'};
   return users[id];
 }
 const SEX = ['sex','nude','sexy','dirty','hot pic','physical','kiss','body','breast','xxx','porn','nangi'];
@@ -49,7 +49,20 @@ app.post('/api/chat', async (req,res)=>{
   if(user.msgCount>25 && !user.isPaid){
     return res.json({reply:"Yaar, aaj ki free baat khatam ho gayi. Aage unlimited baat karni hai to Rs 30 / 30 din wala plan le lo?", needPayment:true, freeLeft:0});
   }
-  const replies=[
+  if(lower.includes('nind')||lower.includes('neend')||lower.includes('sleep')||lower.includes('soya')||lower.includes('akela')||lower.includes('lonely')){
+  const sleepReplies=[
+    'Neend nahi aa rahi? Kya chal raha hai dimag me, batao na.',
+    'Itni raat ko jaag rahe ho, Raj? Kuch pareshan kar raha hai kya?',
+    'Hmm, samajh gayi. Kabhi-kabhi neend aise hi nahi aati. Baat kar lete hain, mann halka ho jayega.',
+    'Chalo, thodi der baat karte hain, phir neend aa jayegi. Batao, kya soch rahe ho?'
+  ];
+  const sr = sleepReplies[(new Date().getDate()+user.msgCount)%sleepReplies.length];
+  return res.json({reply: sr, freeLeft: Math.max(0,25-user.msgCount)});
+}
+if(lower.includes('udaas')||lower.includes('sad')||lower.includes('tension')||lower.includes('pareshan')){
+  return res.json({reply: 'Sun rahi hoon. Jo bhi hai, bol de. Main judge nahi karungi.', freeLeft: Math.max(0,25-user.msgCount)});
+}
+const replies=[
     "Sach me "+user.name+"? Aur batao na, sun rahi hoon.",
     "Hmm, samajh gayi. Phir kya hua?",
     "Arey yaar, ye to dil ki baat ho gayi. Aur batao.",
