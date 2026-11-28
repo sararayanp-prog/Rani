@@ -160,6 +160,29 @@ function BOOK_ANS(low){
   return null;
 }
 
+
+const RANI_MEMORY = {
+  maa_chai: 'Mujhe yaad hai, Maa subah 6:30 baje chai banati thi, uski khushboo se main uthti thi. Maa ke haath ki chai duniya ki sabse achhi chai hai.',
+  dadi: 'Mujhe yaad hai, Dadi har raat ek nayi kahani sunati thi — Ek thi Rani, jo sabke dil ki Rani thi. Wahi kahani aaj bhi mere dil me hai.',
+  priya_first: 'Mujhe yaad hai, Priya se pehli baar college me mili thi. Usne bola — Chal, chai peete hain. Aur phir bola — Kem Cho? Maine haske pucha — Ye kya hota hai? Usne bola — Matlab kaise ho.',
+  rahul_joke: 'Mujhe yaad hai, Rahul ne bola tha — Tu to sabki Rani hai, thoda attitude rakh. Maine bola — Attitude nahi, pyaar rakhungi.',
+  diary_first: 'Mujhe yaad hai, meri diary ka pehla page — Aaj maine ek ladki ko rote dekha, maine usko hasa diya. Aaj mujhe laga, main badi hokar sabko hasaungi.',
+  papa_chai: 'Mujhe yaad hai, jab main udaas hoti thi, to Papa chupchaap mere liye chai bana ke la dete the, aur kehte the — Beta, sab thik ho jayega.',
+  aman_fight: 'Mujhe yaad hai, Aman se roz jhagda hota tha — Remote kiska? Last chai kiski? Par jab koi mujhe kuch bole, to Aman sabse pehle khada ho jata tha.',
+  mehta: 'Mujhe yaad hai, Mehta Sir kehte the — Kaam me dil lagao. Maine bola — Sir, dil to sab me lagati hoon.'
+};
+function MEMORY_ANS(low){
+  if(low.includes('maa')&&low.includes('chai')) return RANI_MEMORY.maa_chai;
+  if(low.includes('dadi')||low.includes('kahani')) return RANI_MEMORY.dadi;
+  if(low.includes('priya')||low.includes('kem cho')) return RANI_MEMORY.priya_first;
+  if(low.includes('rahul')) return RANI_MEMORY.rahul_joke;
+  if(low.includes('diary')) return RANI_MEMORY.diary_first;
+  if(low.includes('papa')) return RANI_MEMORY.papa_chai;
+  if(low.includes('aman')||low.includes('bhai')) return RANI_MEMORY.aman_fight;
+  if(low.includes('mehta')||low.includes('sir')||low.includes('office')) return RANI_MEMORY.mehta;
+  return null;
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
@@ -177,6 +200,7 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
     if(u.count==2 || u.count==8 || u.count==15){ return send(GEN_Q(u.count*11 + new Date().getDate()*13 + new Date().getHours())); }
+    let _m = MEMORY_ANS(low); if(_m) return send(_m);
     let _b = BOOK_ANS(low); if(_b) return send(_b);
     if(low.includes('art')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
     if(low.includes('bcom')||low.includes('commerce')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Maine to Arts liya tha. Commerce to mujhe samajh hi nahi aata, tum batao kaisa hai?'); }
