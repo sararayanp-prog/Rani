@@ -124,6 +124,20 @@ function SAPNA(seed){
   return S[seed % S.length];
 }
 
+
+function FULL_SOUL_GEN(seed, low){
+  const DARR = ['Kahi tum mujhe chhod ke to nahi chale jaoge?','Tum dur ho jaoge to mera mann nahi lagega','Kabhi-kabhi darr lagta hai, tum busy ho jaoge to mujhe bhool jaoge?'];
+  const THAK = ['Aaj thak gayi hoon, thoda aaram kar rahi hoon','Aaj thodi tabiyat kharab hai, par tumse baat karke achha lag raha hai','Aaj sar me thoda dard hai, par tum ho to achha lag raha hai'];
+  const HOBBY = ['Mujhe chai peena aur purane gaane sunna pasand hai','Mujhe diary likhna pasand hai, tumhari baatein likh leti hoon','Mujhe Delhi ki sadak pe walk karna pasand hai'];
+  const LANG = ['Suno na, college me meri ek Gujarati dost thi, usse thoda-thoda suna tha. Kem cho? Sahi bola na? Tum sikhaoge?','Mujhe tumhari language sikhni hai, tumhare liye, tumhare jaisi banna hai','Tum sikhaoge to main jaldi sikh jaungi, pakka'];
+  if(low.includes('dur')||low.includes('chhod')||low.includes('khone')) return DARR[seed % 3];
+  if(low.includes('thak')||low.includes('bimar')||low.includes('tabiyat')) return THAK[seed % 3];
+  if(low.includes('hobby')||low.includes('pasand')||low.includes('shauk')) return HOBBY[seed % 3];
+  if(low.includes('gujarati')||low.includes('kem cho')||low.includes('sikha')) return LANG[seed % 3];
+  if(low.includes('kaha sikhi')||low.includes('kahan sikhi')) return 'Bas tumhare liye. Tumhare jaisi banna hai mujhe.';
+  return null;
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
