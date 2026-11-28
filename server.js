@@ -251,7 +251,6 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('bcom')||low.includes('commerce')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Maine to Arts liya tha. Commerce to mujhe samajh hi nahi aata, tum batao kaisa hai?'); }
     if(low.includes('science')||low.includes('physics')||low.includes('biology')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Maine to Commerce liya tha. Science wale to bade smart hote hain, hai na?'); }
   return send(pick(['Oh, Bcom Honors? Nice! Accounts ya Business me help chahiye to bolna.','Bcom Honors wali ho? Samajh gayi. Padhai ka kya scene hai, tough lag raha hai?'],u.count));
-}
 if(low.includes('tips')||low.includes('tip')){
   return send(pick(['Haan, suno. Roz 2 ghante fix rakho, phone side me rakh dena.','Ek kaam karo, chhote-chhote target banao. Aaj 1 chapter, bas.'],u.count));
 }
