@@ -1,11 +1,11 @@
 const express=require('express');const app=express();app.use(express.json());app.use(express.static('public'));
-let users={};
+let users={}; const {Pool}=require('pg'); const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}}); pool.query('CREATE TABLE IF NOT EXISTS paid_users(ip TEXT PRIMARY KEY, expiry BIGINT)').catch(e=>console.log('db err',e.message));
 const pick=(a,s)=>a[s%a.length];
 const nowH=()=>new Date(Date.now()+5.5*60*60*1000).getUTCHours();
 // Calendar - Diwali, Holi, Birthday, Anniversary
 function calendarMsg(u){let d=new Date();let m=d.getMonth()+1,day=d.getDate();if(m==10&&day==20) return 'Happy Diwali yaar! Tu kya kar raha hai? Ghar pe sabko meri taraf se pranam bolna.';if(m==3&&day==14) return 'Happy Holi yaar! Rang lagaya kisi ne ya main lagau?';if(u.birthday&&u.birthday==`${day}/${m}`) return 'Happy Birthday!!! Sabse pehle mujhe wish karna tha. Tu mere liye kitna khaas hai!';return null}
 app.get('/api/health',(req,res)=>res.json({ok:true}));
-app.post('/api/payment/webhook',(req,res)=>{console.log('PAYMENT:',JSON.stringify(req.body));res.json({ok:true})});
+app.post('/api/payment/webhook',async(req,res)=>{try{let ip=req.body.payload?.payment?.entity?.notes?.ip||'guest';await pool.query('INSERT INTO paid_users(ip,expiry) VALUES($1,$2) ON CONFLICT(ip) DO UPDATE SET expiry=EXCLUDED.expiry',[ip,Date.now()+30*24*60*60*1000]);console.log('PAID:',ip)}catch(e){console.log('webhook err',e.message)}res.json({ok:true})});
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
