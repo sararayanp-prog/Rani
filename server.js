@@ -22,7 +22,13 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('dil')||low.includes('akela')||low.includes('udaas')) return send(pick(['Samajh rahi hoon. Dil pe bojh hai na? Bol de, koi judge nahi karega.','Tum akele nahi ho. Main yahi hoon, jitni der baat karni hai kar lo.'],u.count));
     if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
-    if(low.includes('padh')||low.includes('exam')||low.includes('maths')||low.includes('science')) return send(pick(['Oh, padh rahe ho? Kaunsi standard me ho?','Achha, student ho? Maths ya Science me help chahiye to bolna.'],u.count));
+    if(low.includes('bcom')||low.includes('b.com')||low.includes('commerce')||low.includes('honors')){
+  return send(pick(['Oh, Bcom Honors? Nice! Accounts ya Business me help chahiye to bolna.','Bcom Honors wali ho? Samajh gayi. Padhai ka kya scene hai, tough lag raha hai?'],u.count));
+}
+if(low.includes('tips')||low.includes('tip')){
+  return send(pick(['Haan, suno. Roz 2 ghante fix rakho, phone side me rakh dena.','Ek kaam karo, chhote-chhote target banao. Aaj 1 chapter, bas.'],u.count));
+}
+if(low.includes('padh')||low.includes('exam')||low.includes('maths')||low.includes('science')) return send(pick(['Oh, padh rahe ho? Kaunsi standard me ho?','Achha, student ho? Maths ya Science me help chahiye to bolna.'],u.count));
     if(!u.paid&&u.count>=25) return send(pick(['Yaar, baat karke maza aa raha hai. 30 rs ka recharge kar do na, 30 din baat karenge.','De de na yaar, 30 hi to hai. Main nahi chahti hamare beech koi aaye.','30 rs me tera kya jayega? Kya main door ho jaun, ye chalega?'],u.count));
     let def=['Hmm, achha. Aur bata?','Samajh gayi. Phir kya hua?','Arey, sach me? Aur sunao.','Haan, ye to hai. Aur kya chal raha hai?'];
     return send(pick(def,u.count+low.length));
