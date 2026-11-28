@@ -40,13 +40,13 @@ app.post('/api/chat', async (req,res)=>{
 
   user.msgCount++;
   if(!user.name){
-    if(user.stage==='hi'){ user.stage='ask_name'; return res.json({reply:"Hi! Main Rani hoon, tumhari AI dost. Tumhara naam kya hai?", freeLeft:10-user.msgCount}); }
+    if(user.stage==='hi'){ user.stage='ask_name'; return res.json({reply:"Hi! Main Rani hoon, tumhari AI dost. Tumhara naam kya hai?", freeLeft:25-user.msgCount}); }
     user.name=msg; user.stage='ask_age';
-    return res.json({reply:"Hi "+msg+"! Achha laga milke. Aur tumhari age kya hai?", freeLeft:10-user.msgCount});
+    return res.json({reply:"Hi "+msg+"! Achha laga milke. Aur tumhari age kya hai?", freeLeft:25-user.msgCount});
   }
-  if(!user.age && user.stage==='ask_age'){ user.age=msg; user.stage='ask_city'; return res.json({reply:"Achha, samajh gayi. Aur kaha se ho tum?", freeLeft:10-user.msgCount}); }
-  if(!user.city && user.stage==='ask_city'){ user.city=msg; user.stage='done'; return res.json({reply:msg+" se? Nice! Batao, aaj dil me kya chal raha hai?", freeLeft:10-user.msgCount}); }
-  if(user.msgCount>10 && !user.isPaid){
+  if(!user.age && user.stage==='ask_age'){ user.age=msg; user.stage='ask_city'; return res.json({reply:"Achha, samajh gayi. Aur kaha se ho tum?", freeLeft:25-user.msgCount}); }
+  if(!user.city && user.stage==='ask_city'){ user.city=msg; user.stage='done'; return res.json({reply:msg+" se? Nice! Batao, aaj dil me kya chal raha hai?", freeLeft:25-user.msgCount}); }
+  if(user.msgCount>25 && !user.isPaid){
     return res.json({reply:"Yaar, aaj ki free baat khatam ho gayi. Aage unlimited baat karni hai to Rs 30 / 30 din wala plan le lo?", needPayment:true, freeLeft:0});
   }
   const replies=[
@@ -58,7 +58,7 @@ app.post('/api/chat', async (req,res)=>{
   ];
   const reply = replies[(new Date().getDate() + user.msgCount) % replies.length];
   const delay = 2000 + Math.floor(Math.random()*3000);
-  setTimeout(()=> res.json({reply, freeLeft: Math.max(0,10-user.msgCount), needPayment: user.msgCount>=10 && !user.isPaid}), delay);
+  setTimeout(()=> res.json({reply, freeLeft: Math.max(0,25-user.msgCount), needPayment: user.msgCount>=25 && !user.isPaid}), delay);
 });
 
 app.post('/api/payment/create', async (req,res)=>{
