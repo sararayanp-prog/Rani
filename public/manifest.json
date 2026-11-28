@@ -1,0 +1,9 @@
+{
+  "name": "Rani - AI Dost",
+  "short_name": "Rani",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#075E54",
+  "theme_color": "#075E54",
+  "icons": [{"src": "https://cdn-icons-png.flaticon.com/512/4712/4712035.png", "sizes": "512x512", "type": "image/png"}]
+}
