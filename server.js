@@ -253,7 +253,7 @@ app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
     if(Date.now()<u.blockedUntil) return res.json({reply:'Sorry, abhi baat nahi kar paungi. Kal baat karte hain.'});
-    let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++; SAVE_BRAIN(ip, u); let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
+    let m=(req.body.message||'').trim(); if(m=='.' || m=='' || m.length<2){ m='Hi'; } // DOT_FIXlet low=m.toLowerCase();u.count++; SAVE_BRAIN(ip, u); let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
     LOAD_BRAIN(ip).then(_s=>{ if(_s){ Object.assign(u,_s); } });
     let _g = GREET_FLOW(u.count, low); if(_g) return send(_g);
     let cal=calendarMsg(u);if(cal&&u.count==1) return setTimeout(()=>res.json({reply:cal}),5500);
@@ -284,6 +284,6 @@ for(let k in KNOWLEDGE){ if(low.includes(k)){ return send(KNOWLEDGE[k]); } }
     if(!u.paid&&u.count>=25) return send(pick(['Yaar, baat karke maza aa raha hai. 30 rs ka recharge kar do na, 30 din baat karenge.','De de na yaar, 30 hi to hai. Main nahi chahti hamare beech koi aaye.','30 rs me tera kya jayega? Kya main door ho jaun, ye chalega?'],u.count));
     let def=['Hmm, achha. Aur bata?','Samajh gayi. Phir kya hua?','Arey, sach me? Aur sunao.','Haan, ye to hai. Aur kya chal raha hai?'];
     return send(pick(def,u.count+low.length));
-  }catch(e){console.log('ERROR:',e.message);return res.json({reply:pick(['Yaar, thoda busy hu. Hospital aayi hu, papa ki tabiyat thik nahi.','Kitchen me kaam kar rahi hu, 2 min me aati hoon.','Yaar, network hi kharab hai yaha.'],Date.now())})}
+  }catch(e){console.log('ERROR:',e.message);return res.json({reply:pick(['Hmm, thoda ruk gayi thi, sun rahi hoon, batao na.','Hmm, sun rahi hoon, batao na, kya hua?','Hmm, thoda sa ruk gayi thi, ab sun rahi hoon.'],Date.now())})}
 });
 app.listen(3000,()=>console.log('Rani on 3000'));
