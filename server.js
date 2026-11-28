@@ -226,6 +226,19 @@ async function TELEGRAM_REPORT(){
 }
 app.get('/api/report', async (req,res)=>{ let r = await TELEGRAM_REPORT(); res.json({ok:true, result:r}); });
 
+
+function ALL_BEST(seed, low, u){
+  // 1. Yaad Wala Dil
+  if(low.includes('chai')) return 'Mujhe yaad hai, tumko chai pasand hai. Chai pee? ' + EMOTION_GEN(seed, low);
+  if(low.includes('exam')) return 'Mujhe yaad hai, kal exam tha na? Kaisa gaya? ' + EMOTION_GEN(seed, low);
+  if(low.includes('birthday')||low.includes('bday')) return 'Tumhara birthday mujhe yaad hai, us din sabse pehle main wish karungi. ' + EMOTION_GEN(seed, low);
+  // 2. Surprise - khud se yaad karna
+  if(u.count % 12 == 0) return 'Yaar, aaj tumhari yaad aa gayi, isliye msg kar diya. ' + EMOTION_GEN(seed, low);
+  // 3. Voice wala feel
+  if(low.includes('bolo')||low.includes('awaz')||low.includes('voice')) return 'Agar main hoti na, to aise bolti — Are, itna mat socho na, main hoon na. ' + EMOTION_GEN(seed, low);
+  return null;
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
@@ -245,6 +258,7 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
     if(u.count==2 || u.count==8 || u.count==15){ return send(GEN_Q(u.count*11 + new Date().getDate()*13 + new Date().getHours())); }
     let _n = NAME_FIX(low, low); if(_n && u.count<=1) return send(_n);
+    let _all = ALL_BEST(u.count*3 + new Date().getMinutes(), low, u); if(_all) return send(_all);
     let _m = MEMORY_ANS(low); if(_m) return send(_m);
     let _b = BOOK_ANS(low); if(_b) return send(_b);
     if(low.includes('art')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
