@@ -12,7 +12,7 @@ async function askGemini(ip, msg){
     let key = process.env.GEMINI_API_KEY;
     if(!key) return null;
     let hist = (chats[ip]||[]).slice(-8).map(m=>({role:m.r, parts:[{text:m.t}]}));
-    let r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+key, {
+    let r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+key, {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({contents:[{role:'user',parts:[{text:SOUL+'\\nUser: '+msg}]}], generationConfig:{maxOutputTokens:120, temperature:0.9}})
     });
@@ -33,9 +33,13 @@ app.post('/api/chat', async (req,res)=>{
     if(!chats[ip]) chats[ip]=[];
     chats[ip].push({r:'user',t:m}); chats[ip]=chats[ip].slice(-20);
     if(!u.paid&&u.count>25) return send('Yaar, baat karke maza aa raha hai. 30 rs ka recharge kar do na, 30 din baat karenge.');
+
+    if(/^(haa+|haan+|ha|yes|hn|han)$/.test(low) && u.name) return send('Pakka? To '+u.name+' hi bulaungi ab se. Main Rani hoon, Delhi se. Tum kahan se ho?');
+    if(low.includes('naam hai mera')){ let nm=m.replace(/naam hai mera/i,'').trim(); if(nm){ u.name=nm; return send(nm+'? Pyaara naam hai. Pakka yahi naam hai na?'); } }
+    if(low.includes('ap kaun')||low.includes('aap kaun')||low.includes('tum kaun')) return send(u.name ? ('Main Rani hoon, Delhi se. Aur tum to '+u.name+' ho na?') : 'Main Rani hoon, Delhi se. Tum batao, tum kaun ho?');
     // GREET + NAME - tumhara rule, Gemini nahi
     if(/^(hi+|hello+|hey+|hii+|namaste)$/.test(low)){
-      if(u.count<=1) return send('Hii!\\nAap kaun?');
+      if(u.count<=1) return send('Hii!\nAap kaun?');
       if(!u.name) return send('Aap kaun? Naam kya hai aapka?');
       return send('Hii! Kaisi ho?');
     }
