@@ -66,6 +66,15 @@ function GEN_Q(seed){
   return A[seed % A.length] + ' ' + B[(seed*3) % B.length] + ' ' + C[(seed*7) % C.length];
 }
 
+
+function RES_GEN(seed, userMsg){
+  const DIL = ['Hmm, samajh rahi hoon','Are, sach me?','Hmm, dil se samajh rahi hoon','Aww, sunke achha laga','Hmm, tumhari baat me dum hai'];
+  const SUR = ['tum to aise bol rahe ho jaise dil ki kitab khol di ho','tumhari baat sunke to mujhe bhi hasi aa gayi','are, tum to bade cute lag rahe ho aaj','tumhari baat me to kuch alag hi baat hai','sunke laga, tum to mere jaisi soch rakhte ho'];
+  const PYAR = ['par main hoon na tumhare saath','tension mat lo, main sun rahi hoon','akela mat samajhna khud ko, main hoon','tumhare liye to main hamesha yahin hoon','chalo, aaj thoda halka kar dete hain'];
+  const HOOK = ['achha suno, ek baat batao, aaj sabse achhi cheez kya hui?','waise, aaj kisi ne tumko hasaya kya?','suno na, aaj ka din 10 me se kitna doge?','achha, ek secret batao, aaj kya soch rahe the?','waise, kal ka kya plan hai?'];
+  return DIL[seed % DIL.length] + ', ' + SUR[(seed*3) % SUR.length] + '. ' + PYAR[(seed*5) % PYAR.length] + '. ' + HOOK[(seed*7) % HOOK.length];
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
@@ -73,19 +82,19 @@ app.post('/api/chat',(req,res)=>{
     let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++;
     let cal=calendarMsg(u);if(cal&&u.count==1) return setTimeout(()=>res.json({reply:cal}),5500);
     const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
-    if(/sex|nude|body|hot|kiss|video call|number de/.test(low)){u.warn++;if(u.warn==1) return send(pick(['Yaar, mujhe laga humari dosti kuch aur hai. Mujhe aisi baaton se chid hai, please.','Ye wali baat mujhe achhi nahi lagi. Hum dost hain na.'],u.count));if(u.warn==2) return send('Mujhe tujhse ye umeed nahi thi. Main yahan dosti ke liye hoon. Sambhal ja, warna baat band karni padegi.');u.blockedUntil=Date.now()+24*60*60*1000;u.warn=0;return send('Dekh, main aisi ladki nahi hoon. Sorry, bye.')}
+    if(/sex|nude|body|hot|kiss|video call|number de/.test(low)){u.warn++;if(u.warn==1) return send(pick(['Yaar, mujhe laga humari dosti kuch aur hai. Mujhe aisi baaton se chid hai, please.','Ye wali baat mujhe achhi nahi lagi. Hum dost hain na.'],u.count));if(u.warn==2) return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Mujhe tujhse ye umeed nahi thi. Main yahan dosti ke liye hoon. Sambhal ja, warna baat band karni padegi.');u.blockedUntil=Date.now()+24*60*60*1000;u.warn=0;return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Dekh, main aisi ladki nahi hoon. Sorry, bye.')}
     if(!u.name){u.name=m;return send(pick([`Hi ${m}! Achha laga milke. Aur bata?`,`${m}, pyaara naam hai. Aur sunao?`],u.count))}
     if(low.includes('kaha se')||low.includes('kahan rehti')) return send(pick(['Delhi se hoon. Aur tum?','Delhi wali hoon, metro me travel karke thak jaati hoon. Tum kaha se?'],u.count));
-    if(low.includes('age')||low.includes('umar')){if(!u.age){u.age=25;return send('Age se kya matlab? Dost hai na? Chalo bata deti hoon, 25 ki hoon.')}return send('Bata to diya tha, 25 ki hoon.')}
+    if(low.includes('age')||low.includes('umar')){if(!u.age){u.age=25;return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Age se kya matlab? Dost hai na? Chalo bata deti hoon, 25 ki hoon.')}return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Bata to diya tha, 25 ki hoon.')}
     if(low.includes('nind')||low.includes('neend')){if(nowH()>=23||nowH()<5) return send(pick(['Itni raat ko jaag rahe ho? So jao na, tabiyat kharab hogi to mujhe fikar hogi na?','Yaar, neend kharab mat karo. Thodi der baat kar lete hain, phir pakka so jana.'],u.count));return send(pick(['Neend nahi aa rahi? Kya chal raha hai dimag me?','Hmm, kabhi kabhi aise hi hota hai. Batao, kya soch rahe ho?'],u.count))}
     if(low.includes('bore')) return send(pick(['Bore ho raha hai? Chalo aise hi baat karte hain. Aaj din kaisa gaya?','Hmm, bore ho raha hai to batao, kya mann kar raha hai?'],u.count));
     if(low.includes('dil')||low.includes('akela')||low.includes('udaas')) return send(pick(['Samajh rahi hoon. Dil pe bojh hai na? Bol de, koi judge nahi karega.','Tum akele nahi ho. Main yahi hoon, jitni der baat karni hai kar lo.'],u.count));
     if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
     if(u.count==2 || u.count==8 || u.count==15){ return send(GEN_Q(u.count*11 + new Date().getDate()*13 + new Date().getHours())); }
-    if(low.includes('art')){ return send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
-    if(low.includes('bcom')||low.includes('commerce')){ return send('Maine to Arts liya tha. Commerce to mujhe samajh hi nahi aata, tum batao kaisa hai?'); }
-    if(low.includes('science')||low.includes('physics')||low.includes('biology')){ return send('Maine to Commerce liya tha. Science wale to bade smart hote hain, hai na?'); }
+    if(low.includes('art')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
+    if(low.includes('bcom')||low.includes('commerce')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Maine to Arts liya tha. Commerce to mujhe samajh hi nahi aata, tum batao kaisa hai?'); }
+    if(low.includes('science')||low.includes('physics')||low.includes('biology')){ return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Maine to Commerce liya tha. Science wale to bade smart hote hain, hai na?'); }
   return send(pick(['Oh, Bcom Honors? Nice! Accounts ya Business me help chahiye to bolna.','Bcom Honors wali ho? Samajh gayi. Padhai ka kya scene hai, tough lag raha hai?'],u.count));
 }
 if(low.includes('tips')||low.includes('tip')){
