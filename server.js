@@ -5,7 +5,7 @@ const nowH=()=>new Date(Date.now()+5.5*60*60*1000).getUTCHours();
 // Calendar - Diwali, Holi, Birthday, Anniversary
 function calendarMsg(u){let d=new Date();let m=d.getMonth()+1,day=d.getDate();if(m==10&&day==20) return 'Happy Diwali yaar! Tu kya kar raha hai? Ghar pe sabko meri taraf se pranam bolna.';if(m==3&&day==14) return 'Happy Holi yaar! Rang lagaya kisi ne ya main lagau?';if(u.birthday&&u.birthday==`${day}/${m}`) return 'Happy Birthday!!! Sabse pehle mujhe wish karna tha. Tu mere liye kitna khaas hai!';return null}
 app.get('/api/health',(req,res)=>res.json({ok:true}));
-app.post('/api/payment/webhook',async(req,res)=>{try{let ip=req.body.payload?.payment?.entity?.notes?.ip||'guest';await pool.query('INSERT INTO paid_users(ip,expiry) VALUES($1,$2) ON CONFLICT(ip) DO UPDATE SET expiry=EXCLUDED.expiry',[ip,Date.now()+30*24*60*60*1000]);console.log('PAID:',ip)}catch(e){console.log('webhook err',e.message)}res.json({ok:true})});
+app.post('/api/payment/webhook',async(req,res)=>{try{let ip=req.body.payload?.payment?.entity?.notes?.ip||'guest';await pool.query('INSERT INTO paid_users(ip,expiry) VALUES($1,$2) ON CONFLICT(ip) DO UPDATE SET expiry=EXCLUDED.expiry',[ip,Date.now()+30*24*60*60*1000]);console.log('PAID:',ip)}catch(e){ console.error('CHAT_ERR', e.message);console.log('webhook err',e.message)}res.json({ok:true})});
 
 const KNOWLEDGE = {
   accounts: 'Accounts me 3 cheezein yaad rakh - Debit kya aaya, Credit kya gaya. Journal se Ledger, Ledger se Trial Balance.',
@@ -31,7 +31,7 @@ async function DelhiLive(){
     if(rain) return 'Pata hai? Aaj Delhi me baarish ho rahi hai, chai peene ka mann kar raha hai.';
     if(temp > 38) return 'Aaj Delhi me bahut garmi hai yaar, bahar mat nikalna.';
     return null;
-  }catch(e){ return null; }
+  }catch(e){ console.error('CHAT_ERR', e.message); return null; }
 }
 
 
@@ -242,17 +242,17 @@ function ALL_BEST(seed, low, u){
 
 // PERSIST_BRAIN - Rani ka dimag DB me, kabhi reset nahi hoga
 async function SAVE_BRAIN(ip, u){
-  try{ await pool.query('CREATE TABLE IF NOT EXISTS rani_brain(ip TEXT PRIMARY KEY, data JSONB, updated BIGINT)'); await pool.query('INSERT INTO rani_brain(ip,data,updated) VALUES($1,$2,$3) ON CONFLICT(ip) DO UPDATE SET data=EXCLUDED.data, updated=EXCLUDED.updated', [ip, JSON.stringify(u), Date.now()]); }catch(e){}
+  try{ await pool.query('CREATE TABLE IF NOT EXISTS rani_brain(ip TEXT PRIMARY KEY, data JSONB, updated BIGINT)'); await pool.query('INSERT INTO rani_brain(ip,data,updated) VALUES($1,$2,$3) ON CONFLICT(ip) DO UPDATE SET data=EXCLUDED.data, updated=EXCLUDED.updated', [ip, JSON.stringify(u), Date.now()]); }catch(e){ console.error('CHAT_ERR', e.message);}
 }
 async function LOAD_BRAIN(ip){
-  try{ let r = await pool.query('SELECT data FROM rani_brain WHERE ip=$1', [ip]); if(r.rows.length) return r.rows[0].data; }catch(e){}
+  try{ let r = await pool.query('SELECT data FROM rani_brain WHERE ip=$1', [ip]); if(r.rows.length) return r.rows[0].data; }catch(e){ console.error('CHAT_ERR', e.message);}
   return null;
 }
 
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
-    if(Date.now()<u.blockedUntil) return res.json({reply:'Sorry, abhi baat nahi kar paungi. Kal baat karte hain.'});
+    if(Date.now()<u.blockedUntil) return send('Sorry, abhi baat nahi kar paungi. Kal baat karte hain.');
     let m=(req.body.message||'').trim(); if(m=='.' || m=='' || m.length<2){ m='Hi'; } // DOT_FIXlet low=m.toLowerCase();u.count++; SAVE_BRAIN(ip, u); let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
     LOAD_BRAIN(ip).then(_s=>{ if(_s){ Object.assign(u,_s); } });
     const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
@@ -284,6 +284,6 @@ for(let k in KNOWLEDGE){ if(low.includes(k)){ return send(KNOWLEDGE[k]); } }
     if(!u.paid&&u.count>=25) return send(pick(['Yaar, baat karke maza aa raha hai. 30 rs ka recharge kar do na, 30 din baat karenge.','De de na yaar, 30 hi to hai. Main nahi chahti hamare beech koi aaye.','30 rs me tera kya jayega? Kya main door ho jaun, ye chalega?'],u.count));
     let def=['Hmm, achha. Aur bata?','Samajh gayi. Phir kya hua?','Arey, sach me? Aur sunao.','Haan, ye to hai. Aur kya chal raha hai?'];
     return send(pick(def,u.count+low.length));
-  }catch(e){console.log('ERROR:',e.message);return res.json({reply:pick(['Hmm, thoda ruk gayi thi, sun rahi hoon, batao na.','Hmm, sun rahi hoon, batao na, kya hua?','Hmm, thoda sa ruk gayi thi, ab sun rahi hoon.'],Date.now())})}
+  }catch(e){ console.error('CHAT_ERR', e.message);console.log('ERROR:',e.message);return send(pick(['Hmm, thoda ruk gayi thi, sun rahi hoon, batao na.','Hmm, sun rahi hoon, batao na, kya hua?','Hmm, thoda sa ruk gayi thi, ab sun rahi hoon.'],Date.now()))}
 });
 app.listen(3000,()=>console.log('Rani on 3000'));
