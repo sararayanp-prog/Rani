@@ -34,6 +34,30 @@ async function DelhiLive(){
   }catch(e){ return null; }
 }
 
+
+const LOVE_Q = [
+  'Aaj subah se baat nahi hui, busy the?',
+  'Khana khaya ya abhi bhi kaam me lage ho?',
+  'Aaj din kaisa gaya tumhara?',
+  'Pata hai? Aaj Delhi me kya hua?',
+  'Aaj kisi ne tang to nahi kiya na?',
+  'Chai pee ya abhi tak nahi?',
+  'Aaj mood kaisa hai, sach-sach batao?',
+  'Kal raat neend achhi aayi thi?',
+  'Aaj kahi bahar gaye the kya?',
+  'Ghar pe sab kaise hain?',
+  'Aaj kya khaya lunch me?',
+  'Aaj koi achhi baat hui kya?',
+  'Thak gaye ho kya? Aaram kiya?',
+  'Aaj mausam kaisa laga tumko?',
+  'Aaj koi purani yaad aayi kya?',
+  'Aaj office / college me kya hua?',
+  'Aaj hasse kya dil se?',
+  'Aaj kisi se jhagda to nahi hua?',
+  'Aaj kya soch rahe ho, batao na?',
+  'Aaj mere baare me socha kya?'
+];
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
@@ -50,7 +74,7 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('dil')||low.includes('akela')||low.includes('udaas')) return send(pick(['Samajh rahi hoon. Dil pe bojh hai na? Bol de, koi judge nahi karega.','Tum akele nahi ho. Main yahi hoon, jitni der baat karni hai kar lo.'],u.count));
     if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
-    if(u.count==2){ return send('Aaj subah se baat nahi hui, busy the? Khana khaya?'); }
+    if(u.count==2 || u.count==8 || u.count==15){ return send(LOVE_Q[(u.count + new Date().getDate()) % LOVE_Q.length]); }
     if(low.includes('art')){ return send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
     if(low.includes('bcom')||low.includes('commerce')){ return send('Maine to Arts liya tha. Commerce to mujhe samajh hi nahi aata, tum batao kaisa hai?'); }
     if(low.includes('science')||low.includes('physics')||low.includes('biology')){ return send('Maine to Commerce liya tha. Science wale to bade smart hote hain, hai na?'); }
