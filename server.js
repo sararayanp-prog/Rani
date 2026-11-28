@@ -255,9 +255,9 @@ app.post('/api/chat',(req,res)=>{
     if(Date.now()<u.blockedUntil) return res.json({reply:'Sorry, abhi baat nahi kar paungi. Kal baat karte hain.'});
     let m=(req.body.message||'').trim(); if(m=='.' || m=='' || m.length<2){ m='Hi'; } // DOT_FIXlet low=m.toLowerCase();u.count++; SAVE_BRAIN(ip, u); let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
     LOAD_BRAIN(ip).then(_s=>{ if(_s){ Object.assign(u,_s); } });
+    const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
     let _g = GREET_FLOW(u.count, low); if(_g) return send(_g);
     let cal=calendarMsg(u);if(cal&&u.count==1) return setTimeout(()=>res.json({reply:cal}),5500);
-    const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
     if(/sex|nude|body|hot|kiss|video call|number de/.test(low)){u.warn++;if(u.warn==1) return send(pick(['Yaar, mujhe laga humari dosti kuch aur hai. Mujhe aisi baaton se chid hai, please.','Ye wali baat mujhe achhi nahi lagi. Hum dost hain na.'],u.count));if(u.warn==2) return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Mujhe tujhse ye umeed nahi thi. Main yahan dosti ke liye hoon. Sambhal ja, warna baat band karni padegi.');u.blockedUntil=Date.now()+24*60*60*1000;u.warn=0;return send(RES_GEN(u.count*7 + new Date().getMinutes(), low) + ' ') || send('Dekh, main aisi ladki nahi hoon. Sorry, bye.')}
     if(!u.name){u.name=m;return send(pick([`Hi ${m}! Achha laga milke. Aur bata?`,`${m}, pyaara naam hai. Aur sunao?`],u.count))}
     if(low.includes('kaha se')||low.includes('kahan rehti')) return send(pick(['Delhi se hoon. Aur tum?','Delhi wali hoon, metro me travel karke thak jaati hoon. Tum kaha se?'],u.count));
