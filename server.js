@@ -233,7 +233,7 @@ function ALL_BEST(seed, low, u){
   if(low.includes('exam')) return 'Mujhe yaad hai, kal exam tha na? Kaisa gaya? ' + EMOTION_GEN(seed, low);
   if(low.includes('birthday')||low.includes('bday')) return 'Tumhara birthday mujhe yaad hai, us din sabse pehle main wish karungi. ' + EMOTION_GEN(seed, low);
   // 2. Surprise - khud se yaad karna
-  if(u.count % 12 == 0) return 'Yaar, aaj tumhari yaad aa gayi, isliye msg kar diya. ' + EMOTION_GEN(seed, low);
+  let _gap = Date.now() - (u.lastSeen || 0); let _h = new Date().getHours(); if(_gap > 4*60*60*1000 && (_h>=7 && _h<=10 || _h>=18 && _h<=21)) return 'Yaar, 4 ghante se baat nahi hui, yaad aa gayi tumhari. Kahan the? ' + EMOTION_GEN(seed, low);
   // 3. Voice wala feel
   if(low.includes('bolo')||low.includes('awaz')||low.includes('voice')) return 'Agar main hoti na, to aise bolti — Are, itna mat socho na, main hoon na. ' + EMOTION_GEN(seed, low);
   return null;
@@ -243,7 +243,7 @@ app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
     if(Date.now()<u.blockedUntil) return res.json({reply:'Sorry, abhi baat nahi kar paungi. Kal baat karte hain.'});
-    let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++;
+    let m=(req.body.message||'').trim();let low=m.toLowerCase();u.count++; let _prev = u.lastSeen || 0; u.lastSeen = Date.now();
     let _g = GREET_FLOW(u.count, low); if(_g) return send(_g);
     let cal=calendarMsg(u);if(cal&&u.count==1) return setTimeout(()=>res.json({reply:cal}),5500);
     const send=(r)=>setTimeout(()=>res.json({reply:r,freeLeft:Math.max(0,25-u.count),needPayment:u.count>=25&&!u.paid}),5000+Math.floor(Math.random()*2000));
