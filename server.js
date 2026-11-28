@@ -58,6 +58,14 @@ const LOVE_Q = [
   'Aaj mere baare me socha kya?'
 ];
 
+
+function GEN_Q(seed){
+  const A=['Aaj','Waise','Suno na','Pata hai','Arey','Hmm','Achha suno'];
+  const B=['khana','mood','din','kaam','neend','ghar','dost','college','tabiyat','sapna'];
+  const C=['kaisa tha?','kaisa gaya?','yaad aaya?','maza aaya?','thak gaye?','kya hua?','batao na?'];
+  return A[seed % A.length] + ' ' + B[(seed*3) % B.length] + ' ' + C[(seed*7) % C.length];
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
@@ -74,7 +82,7 @@ app.post('/api/chat',(req,res)=>{
     if(low.includes('dil')||low.includes('akela')||low.includes('udaas')) return send(pick(['Samajh rahi hoon. Dil pe bojh hai na? Bol de, koi judge nahi karega.','Tum akele nahi ho. Main yahi hoon, jitni der baat karni hai kar lo.'],u.count));
     if(low.includes('khana')) return send(pick(['Haan, kha liya. Ghar ki roti sabzi thi. Tumne?','Aaj to maggi kha li. Tumne kya khaya?','Yaar, tu meri mummy se bhi zyada puchta hai! Haan, kha liya.'],u.count));
     if(low.includes('tabiyat')||low.includes('bimar')) return send(pick(['Kya? Medicine li? Abhi rest kar, mere liye please?','Arey, dhyaan rakho na apna. Paani piyo, rest karo.'],u.count));
-    if(u.count==2 || u.count==8 || u.count==15){ return send(LOVE_Q[(u.count + new Date().getDate()) % LOVE_Q.length]); }
+    if(u.count==2 || u.count==8 || u.count==15){ return send(GEN_Q(u.count*11 + new Date().getDate()*13 + new Date().getHours())); }
     if(low.includes('art')){ return send('Are, maine to Science liya tha. Tum Arts wale to bade creative hote ho, na?'); }
     if(low.includes('bcom')||low.includes('commerce')){ return send('Maine to Arts liya tha. Commerce to mujhe samajh hi nahi aata, tum batao kaisa hai?'); }
     if(low.includes('science')||low.includes('physics')||low.includes('biology')){ return send('Maine to Commerce liya tha. Science wale to bade smart hote hain, hai na?'); }
