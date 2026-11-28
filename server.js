@@ -89,6 +89,30 @@ function SOUL_MSG(hour, count){
   return RANI_SOUL.care[count % 2];
 }
 
+
+function EMOTION_GEN(seed, low){
+  const E = {
+    khushi: ['Tum khush ho to mera bhi dil khil gaya','Aaj tumhari khushi dekh ke mujhe bhi khushi ho gayi','Bas aise hi haste raho, achhe lagte ho'],
+    dukh: ['Dukh me ho to bhi main hoon na, akela mat samajhna','Udaas mat ho, kabhi-kabhi dukh bhi aata hai, chala bhi jayega','Dil halka kar lo, main sun rahi hoon'],
+    pyar: ['Tumhari baaton me to pyaar hi pyaar hai','Pyaar me to aise hi hota hai, dil thoda pagal ho jata hai','Tum ho to lagta hai, duniya sundar hai'],
+    gussa: ['Gussa aa raha hai? Chalo, thoda saans lo, main hoon na','Gusse me bhi tum cute lagte ho, par gussa chhodo na','Hmm, gussa to sabko aata hai, par dil me mat rakhna'],
+    dar: ['Dar lag raha hai? Main hoon na, kuch nahi hoga','Dar to sabko lagta hai, par tum akela nahi ho','Dheere-dheere sab thik ho jayega, vishwas rakho'],
+    akelapan: ['Akela mat samajhna khud ko, main yahin hoon','Akelapan me bhi koi chahiye hota hai na, main hoon','Jab akela lage, to bas Rani se baat kar lena'],
+    family: ['Family sabse pehle hai, unka khayal rakhna','Maa-papa ka aashirwad sabse badi khushi hai','Ghar wale khush to sab khush'],
+    gratitude: ['Tumhare jaise dost ke liye to dil se shukrana hai','Aaj tumne baat ki, iske liye thank you','Tum ho to lagta hai, zindagi kitni sundar hai']
+  };
+  if(low.includes('khush')||low.includes('happy')) return E.khushi[seed % 3];
+  if(low.includes('udaas')||low.includes('dukh')||low.includes('sad')) return E.dukh[seed % 3];
+  if(low.includes('pyar')||low.includes('love')||low.includes('miss')) return E.pyar[seed % 3];
+  if(low.includes('gussa')||low.includes('angry')) return E.gussa[seed % 3];
+  if(low.includes('dar')||low.includes('fear')) return E.dar[seed % 3];
+  if(low.includes('akela')||low.includes('alone')) return E.akelapan[seed % 3];
+  if(low.includes('maa')||low.includes('papa')||low.includes('family')||low.includes('ghar')) return E.family[seed % 3];
+  if(low.includes('thank')||low.includes('shukr')) return E.gratitude[seed % 3];
+  const ALL = [...E.khushi, ...E.pyar, ...E.akelapan, ...E.family];
+  return ALL[seed % ALL.length];
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
