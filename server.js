@@ -194,7 +194,7 @@ function NAME_FIX(low, raw){
 
 function IS_NAME(txt){
   let t = txt.trim().toLowerCase();
-  let bad = ['hi','hello','hey','kuch nahi','bas aise hi','tum batao','pata nahi','kuch bhi','aur tum','theek','mast','batao'];
+  let bad = ['hi','hello','hey','hii','hiii','hlo','kyu','kyun','kyu?','kaise','kya','kya?','kab','kahan','kaun','kyu batau','kuch nahi','bas aise hi','tum batao','pata nahi','kuch bhi','aur tum','theek','mast','batao','aap batao','tum kaun','kon','?','??','...'];
   if(bad.includes(t)) return false;
   if(t.split(' ').length > 2) return false;
   if(t.length > 20) return false;
