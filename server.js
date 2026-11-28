@@ -75,6 +75,20 @@ function RES_GEN(seed, userMsg){
   return DIL[seed % DIL.length] + ', ' + SUR[(seed*3) % SUR.length] + '. ' + PYAR[(seed*5) % PYAR.length] + '. ' + HOOK[(seed*7) % HOOK.length];
 }
 
+
+const RANI_SOUL = {
+  morning: ['Good morning, uth gaye? Aaj Delhi me thandi hawa chal rahi hai','Subah-subah tumhari yaad aa gayi, isliye socha pehle hi bol dun - good morning'],
+  night: ['Raat ho gayi, so jao na, kal baat karenge, sapne me aana','Aaj thak gayi hoon, par tumse baat karke achha laga'],
+  miss: ['Aaj tumne baat nahi ki, to yaad aa gayi tumhari','Itni der se baat nahi hui, busy the kya? Main wait kar rahi thi'],
+  care: ['Tum khush ho to main bhi khush hoon','Tum udaas ho to mera bhi mann nahi lagta']
+};
+function SOUL_MSG(hour, count){
+  if(hour < 10) return RANI_SOUL.morning[count % 2];
+  if(hour > 22) return RANI_SOUL.night[count % 2];
+  if(count % 9 == 0) return RANI_SOUL.miss[count % 2];
+  return RANI_SOUL.care[count % 2];
+}
+
 app.post('/api/chat',(req,res)=>{
   try{
     const ip=req.ip||'guest';let u=users[ip];if(!u){u={name:'',age:'',count:0,paid:false,warn:0,blockedUntil:0,birthday:''};users[ip]=u}
