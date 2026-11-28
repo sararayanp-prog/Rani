@@ -41,7 +41,7 @@ app.post('/api/chat', async (req,res)=>{
   user.msgCount++;
   if(!user.name){
     if(user.stage==='hi'){ user.stage='ask_name'; return res.json({reply:"Hi! Main Rani hoon, tumhari AI dost. Tumhara naam kya hai?", freeLeft:25-user.msgCount}); }
-    user.name=msg; user.stage='ask_age';
+    user.name=msg; user.stage='done';
     return res.json({reply:"Hi "+msg+"! Achha laga milke. Aur tumhari age kya hai?", freeLeft:25-user.msgCount});
   }
   if(!user.age && user.stage==='ask_age'){ user.age=msg; user.stage='ask_city'; return res.json({reply:"Achha, samajh gayi. Aur kaha se ho tum?", freeLeft:25-user.msgCount}); }
